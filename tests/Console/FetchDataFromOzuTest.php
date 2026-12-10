@@ -155,3 +155,13 @@ it('handles asset extraction failure', function () {
         ->expectsOutput('❌ Failed to open the zip file.')
         ->assertExitCode(FetchDataFromOzu::FAILURE);
 });
+
+it('streams the assets download to disk with a long timeout', function () {
+    Storage::fake('local');
+    Http::fake(['*/websites/assets' => Http::response('zip-bytes')]);
+
+    $path = app(Client::class)->downloadOzuAssets();
+
+    expect(file_get_contents($path))->toBe('zip-bytes');
+    Http::assertSent(fn ($request) => str_ends_with($request->url(), '/websites/assets'));
+});

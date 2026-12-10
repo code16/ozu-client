@@ -75,30 +75,12 @@ class Client
 
     public function downloadOzuDatabase(): ?string
     {
-        $data = $this->http()
-            ->get('/websites/database');
-
-        if ($data->successful()) {
-            Storage::put('tmp/ozu.sql', $data->body());
-
-            return Storage::path('tmp/ozu.sql');
-        }
-
-        return null;
+        return $this->download('/websites/database', 'tmp/ozu.sql');
     }
 
     public function downloadOzuAssets(): ?string
     {
-        $data = $this->http()
-            ->get('/websites/assets');
-
-        if ($data->successful()) {
-            Storage::put('tmp/ozu-assets.zip', $data->body());
-
-            return Storage::path('tmp/ozu-assets.zip');
-        }
-
-        return null;
+        return $this->download('/websites/assets', 'tmp/ozu-assets.zip');
     }
 
     public function fetchSettings(): ?array
@@ -259,6 +241,21 @@ class Client
         }
 
         return null;
+    }
+
+    /**
+     * Streams a (possibly large) file to disk: no 30s default timeout, and no full body in memory.
+     */
+    private function download(string $endpoint, string $path): ?string
+    {
+        Storage::makeDirectory(dirname($path));
+
+        $data = $this->http()
+            ->timeout(600)
+            ->sink(Storage::path($path))
+            ->get($endpoint);
+
+        return $data->successful() ? Storage::path($path) : null;
     }
 
     protected function http(): PendingRequest
