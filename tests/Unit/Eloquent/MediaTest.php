@@ -79,5 +79,6 @@ it('returns null instead of crashing when the source file of a media is missing'
 
     expect($media('data/medias/missing.svg')->thumbnail(200))->toBeNull()
         ->and($media('data/medias/missing.gif')->thumbnail(200))->toBeNull()
-        ->and($media('data/files/missing.pdf')->downloadUrl())->toBeNull();
+        ->and($media('data/files/missing.pdf')->downloadUrl())->toBeNull()
+        ->and((new Media(['file_name' => 'data/medias/missing.gif', 'disk' => 'public', 'mime_type' => 'image/gif']))->thumbnail(200))->toBeNull();
 });

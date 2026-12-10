@@ -145,6 +145,10 @@ class LocalThumbnail extends Thumbnail
             Storage::disk('public')->put($sourceRelPath, $contents);
         }
 
+        if (!Storage::disk('public')->exists($sourceRelPath)) {
+            return null;
+        }
+
         return new ThumbnailResult(
             sprintf(
                 '/%s?%s',
