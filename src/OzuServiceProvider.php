@@ -31,6 +31,7 @@ class OzuServiceProvider extends PackageServiceProvider
             ->hasMigrations(['create_ozu_tables'])->runsMigrations()
             ->hasCommands([
                 Console\ConfigureCmsCommand::class,
+                Console\McpCommand::class,
                 Console\FetchDataFromOzu::class,
                 Console\DeployCommand::class,
             ])

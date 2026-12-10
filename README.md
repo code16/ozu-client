@@ -16,3 +16,13 @@ As a bonus, Ozu provides a dedicated CMS for your customers to manage their webs
 ## Documentation
 
 You can find the documentation at [ozu.code16.fr/docs](https://ozu.code16.fr/docs).
+
+## Debug with AI (MCP)
+
+Ozu exposes an MCP server that lets your AI coding tool (Claude Code, Cursor...) list your websites, deployments and read deployment logs. Run:
+
+```bash
+php artisan ozu:mcp
+```
+
+This adds an `ozu` entry to the `.mcp.json` file of your project. Restart your MCP client and log in to Ozu when prompted (OAuth, no token needed). Then ask it about your deployments, using your website key (`OZU_WEBSITE_KEY`).
