@@ -26,7 +26,7 @@ class McpCommand extends Command
 
         $config['mcpServers']['ozu'] = [
             'type' => 'http',
-            'url' => config('ozu-client.api_host').'mcp/ozu',
+            'url' => rtrim(config('ozu-client.api_host'), '/').'/mcp/ozu',
         ];
 
         file_put_contents($path, json_encode($config, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES).PHP_EOL);

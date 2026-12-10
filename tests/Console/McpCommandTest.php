@@ -47,7 +47,7 @@ it('does not overwrite an invalid json file', function () {
 });
 
 it('uses the configured api host', function () {
-    config(['ozu-client.api_host' => 'https://ozu.test/']);
+    config(['ozu-client.api_host' => 'https://ozu.test']); // no trailing slash
 
     $this->artisan('ozu:mcp')->assertSuccessful();
 
