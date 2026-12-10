@@ -85,10 +85,11 @@ class LocalThumbnail extends Thumbnail
             }
 
             if ($this->shouldOnlyCopy()) {
-                $thumbnailDisk->put(
-                    $thumbnailPath,
-                    Storage::disk('public')->get($sourceRelPath)
-                );
+                // get() returns null instead of throwing when the disk has 'throw' => false
+                if (($contents = $this->storage->disk($sourceDisk)->get($sourceRelPath)) === null) {
+                    return null;
+                }
+                $thumbnailDisk->put($thumbnailPath, $contents);
             } else {
                 try {
                     $sourceImg = $this->imageManager->read(
@@ -138,7 +139,10 @@ class LocalThumbnail extends Thumbnail
     {
         if ($sourceDisk !== 'public' && !Storage::disk('public')->exists($sourceRelPath)) {
             // Copy gif to public disk
-            Storage::disk('public')->put($sourceRelPath, Storage::disk($sourceDisk)->get($sourceRelPath));
+            if (($contents = Storage::disk($sourceDisk)->get($sourceRelPath)) === null) {
+                return null;
+            }
+            Storage::disk('public')->put($sourceRelPath, $contents);
         }
 
         return new ThumbnailResult(
@@ -162,7 +166,10 @@ class LocalThumbnail extends Thumbnail
             }
 
             try {
-                $filesDisk->put($this->mediaModel->file_name, $this->storage->disk($this->mediaModel->disk)->get($this->mediaModel->file_name));
+                if (($contents = $this->storage->disk($this->mediaModel->disk)->get($this->mediaModel->file_name)) === null) {
+                    return null;
+                }
+                $filesDisk->put($this->mediaModel->file_name, $contents);
             } catch (FileNotFoundException|DecoderException) {
                 return null;
             }

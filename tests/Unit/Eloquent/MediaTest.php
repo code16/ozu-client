@@ -4,6 +4,7 @@ use Code16\OzuClient\Eloquent\Media;
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Storage;
 
 beforeEach(function () {
     (include __DIR__.'/../../../database/migrations/create_ozu_tables.php')->up();
@@ -68,4 +69,15 @@ it('queries the schema at most once when reading several attributes', function (
     $queries = 0;
     $readAttributes();
     expect($queries)->toBe(0);
+});
+
+it('returns null instead of crashing when the source file of a media is missing', function () {
+    Storage::fake('local');
+    Storage::fake('public');
+
+    $media = fn (string $file) => new Media(['file_name' => $file, 'disk' => 'local', 'mime_type' => 'image/svg+xml']);
+
+    expect($media('data/medias/missing.svg')->thumbnail(200))->toBeNull()
+        ->and($media('data/medias/missing.gif')->thumbnail(200))->toBeNull()
+        ->and($media('data/files/missing.pdf')->downloadUrl())->toBeNull();
 });
